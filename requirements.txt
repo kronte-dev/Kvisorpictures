@@ -1,0 +1,14 @@
+# PyQt5 - Framework principal para la interfaz gráfica
+PyQt5>=5.15.0
+
+# Pillow - Biblioteca para manipulación de imágenes (soporte multi-formato)
+Pillow>=9.0.0
+
+# opencv-python - Soporte adicional para formatos RAW y operaciones avanzadas
+opencv-python>=4.8.0
+
+# pyinstaller - Para crear el ejecutable .exe final
+pyinstaller>=6.0.0
+
+# python-gd - Mejor soporte para WebP y SVG (opcional)
+python-gd>=2.3.3
