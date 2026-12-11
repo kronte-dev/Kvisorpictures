@@ -6,7 +6,7 @@ Soporta: JPG/JPEG, PNG, WebP, SVG, GIF, RAW (con OpenCV)
 
 import sys
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
-                             QLabel, QScrollArea, QFrame, QFileDialog, QMessageBox)
+                             QLabel, QScrollArea, QFrame, QFileDialog, QMessageBox, QFont)
 from PyQt5.QtCore import Qt, QSize, QTimer, pyqtSignal
 from PyQt5.QtGui import QPixmap, QImage, QKeySequence, QIcon
 import os
@@ -58,162 +58,121 @@ class ImageViewer(QMainWindow):
         
         # Botones de navegación
         nav_layout = QVBoxLayout()
+        prev_button = QPushButton("< Anterior")
+        next_button = QPushButton("Siguiente >")
+        zoom_in_button = QPushButton("Zoom +")
+        zoom_out_button = QPushButton("Zoom -")
         
-        btn_prev = QFrame()
-        btn_prev.setFixedSize(50, 50)
-        btn_prev.setStyleSheet("background-color: #4CAF50; color: white;")
-        prev_label = QLabel("<")
-        prev_label.setAlignment(Qt.AlignCenter)
-        prev_label.setFont(QFont("Arial", 20))
-        btn_prev.layout = QVBoxLayout()
-        btn_prev.layout.addWidget(prev_label)
-        btn_prev.clicked.connect(self.prev_image)
-        nav_layout.addWidget(btn_prev)
+        # Configurar fuentes para los botones
+        font = QFont("Arial", 12)
+        prev_button.setFont(font)
+        next_button.setFont(font)
+        zoom_in_button.setFont(font)
+        zoom_out_button.setFont(font)
         
-        btn_next = QFrame()
-        btn_next.setFixedSize(50, 50)
-        btn_next.setStyleSheet("background-color: #4CAF50; color: white;")
-        next_label = QLabel(">")
-        next_label.setAlignment(Qt.AlignCenter)
-        next_label.setFont(QFont("Arial", 20))
-        btn_next.clicked.connect(self.next_image)
-        nav_layout.addWidget(btn_next)
+        # Estilos de los botones
+        style = """
+            QPushButton {
+                background-color: #4CAF50;
+                color: white;
+                border: 2px solid #4CAF50;
+                padding: 10px 20px;
+                border-radius: 5px;
+            }
+            QPushButton:hover {
+                background-color: #45a049;
+            }
+            QPushButton:pressed {
+                background-color: #3d8b45;
+            }
+        """
+        prev_button.setStyleSheet(style)
+        next_button.setStyleSheet(style)
+        zoom_in_button.setStyleSheet(style)
+        zoom_out_button.setStyleSheet(style)
         
-        layout.addLayout(nav_layout, alignment=Qt.AlignBottom | Qt.AlignHCenter)
+        nav_layout.addWidget(prev_button)
+        nav_layout.addWidget(next_button)
+        nav_layout.addSpacing(10)
+        nav_layout.addWidget(zoom_in_button)
+        nav_layout.addWidget(zoom_out_button)
+        layout.addLayout(nav_layout)
+        
+        # Área de scroll para las imágenes
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setStyleSheet("QScrollArea { background-color: white; }")
+        layout.addWidget(scroll_area)
+        
+        # Conectar señales y slots
+        prev_button.clicked.connect(lambda: self.navigate(-1))
+        next_button.clicked.connect(lambda: self.navigate(1))
+        zoom_in_button.clicked.connect(self.zoom_in)
+        zoom_out_button.clicked.connect(self.zoom_out)
     
-    def load_folder(self):
-        """Carga una carpeta de imágenes desde el explorador de archivos"""
-        folder = QFileDialog.getExistingDirectory(
-            self,
-            "Selecciona carpeta con imágenes",
-            "~/Pictures"
-        )
-        
-        if not folder:
-            return
-        
-        # Buscar todos los archivos de imagen
-        extensions = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif']
-        self.image_list = []
-        
-        for root, dirs, files in os.walk(folder):
-            for file in files:
-                ext = os.path.splitext(file)[1].lower()
-                if ext in extensions or ext == '':  # SVG puede no tener extensión
-                    full_path = os.path.join(root, file)
-                    self.image_list.append(full_path)
-        
-        if not self.image_list:
-            QMessageBox.information(self, "Información", 
-                                   "No se encontraron imágenes en la carpeta.")
-            return
-        
-        # Mostrar número de imágenes
-        info_label = self.centralWidget().findChild(QLabel())
-        if info_label:
-            info_label.setText(f"Cargadas {len(self.image_list)} imágenes. Usa las flechas para navegar.")
-        
-        # Cargar la primera imagen
-        self.load_image(0)
-    
-    def load_image(self, index):
-        """Carga una imagen específica en el visor"""
+    def navigate(self, direction):
+        """Navegar entre imágenes"""
         if not self.image_list:
             return
+        
+        new_index = self.current_image_index + direction
+        
+        # Loop infinito: si llegamos al final, volver al inicio y viceversa
+        while new_index >= len(self.image_list):
+            new_index = 0
+        while new_index < 0:
+            new_index = len(self.image_list) - 1
+        
+        self.current_image_index = new_index
+        self.load_image()
+    
+    def load_image(self):
+        """Cargar la imagen actual"""
+        if not self.image_list:
+            return
+        
+        image_path = self.image_list[self.current_image_index]
         
         try:
-            img_path = self.image_list[index]
-            image = Image.open(img_path)
+            # Intentar cargar con Pillow primero (mejor calidad)
+            pil_image = Image.open(image_path)
             
-            # Convertir a formato compatible con PyQt5
-            if image.mode != 'RGB':
-                image = image.convert('RGB')
+            # Convertir a RGB si es necesario (para manejar imágenes con transparencia)
+            if pil_image.mode != 'RGB':
+                pil_image = pil_image.convert('RGB')
             
-            # Escalar la imagen según el nivel de zoom actual
-            width, height = image.size
-            scaled_width = int(width * self.zoom_level)
-            scaled_height = int(height * self.zoom_level)
+            # Convertir a QPixmap
+            format = QImage.Format_RGB888
+            qimage = QImage(pil_image.tobytes(), pil_image.width, pil_image.height, format)
+            pixmap = QPixmap.fromImage(qimage)
             
-            image = image.resize((scaled_width, scaled_height))
-            
-            # Convertir a QImage para PyQt5
-            qimage = QImage(image.tobytes(), scaled_width, scaled_height,
-                          3, QImage.Format.Format_RGB888)
-            pixmap = QPixmap.fromImage(qimage).scaled(
-                self.width() - 40, self.height() - 120,
-                Qt.KeepAspectRatio
+            # Aplicar zoom
+            scaled_pixmap = pixmap.scaled(
+                scroll_area.viewport().width() - 20,
+                scroll_area.viewport().height() - 20,
+                Qt.KeepAspectRatioByExpanding
             )
             
-            # Actualizar la etiqueta de visualización
-            info_label = self.centralWidget().findChild(QLabel())
-            if info_label:
-                info_label.setPixmap(pixmap)
-                info_label.setAlignment(Qt.AlignCenter)
-        
+            # Crear etiqueta para mostrar la imagen
+            image_label = QLabel()
+            image_label.setPixmap(scaled_pixmap)
+            layout.replaceWidget(scroll_area, image_label)
+            scroll_area.removeWidget(image_label)
+            
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Error al cargar imagen: {e}")
-    
-    def next_image(self):
-        """Siguiente imagen con flecha derecha"""
-        if self.image_list:
-            self.current_image_index = (self.current_image_index + 1) % len(self.image_list)
-            self.load_image(self.current_image_index)
-    
-    def prev_image(self):
-        """Imagen anterior con flecha izquierda"""
-        if self.image_list:
-            self.current_image_index = (self.current_image_index - 1) % len(self.image_list)
-            self.load_image(self.current_image_index)
+            QMessageBox.warning(self, "Error", f"Al cargar la imagen: {e}")
     
     def zoom_in(self):
-        """Aumentar zoom con rueda del ratón hacia arriba"""
+        """Aumentar el zoom"""
         if self.zoom_level < MAX_ZOOM:
-            self.zoom_level = min(MAX_ZOOM, self.zoom_level * ZOOM_FACTOR)
-            self.load_image(self.current_image_index)
+            self.zoom_level *= 1.2
+            self.load_image()
     
     def zoom_out(self):
-        """Disminuir zoom con rueda del ratón hacia abajo"""
+        """Disminuir el zoom"""
         if self.zoom_level > MIN_ZOOM:
-            self.zoom_level = max(MIN_ZOOM, self.zoom_level / ZOOM_FACTOR)
-            self.load_image(self.current_image_index)
-    
-    def keyPressEvent(self, event):
-        """Maneja las teclas de flecha para navegación"""
-        if event.key() == Qt.Key_Right:
-            self.next_image()
-        elif event.key() == Qt.Key_Left:
-            self.prev_image()
-        elif event.key() == Qt.Key_Plus or (event.key() == Qt.Key_Equal and event.modifiers() & Qt.ControlModifier):
-            self.zoom_in()
-        elif event.key() == Qt.Key_Minus or (event.key() == Qt.Key_0 and event.modifiers() & Qt.ControlModifier):
-            self.zoom_out()
-    
-    def wheelEvent(self, event):
-        """Maneja la rueda del ratón para zoom"""
-        if event.angleDelta().y() > 0:  # Scroll hacia arriba
-            self.zoom_in()
-        elif event.angleDelta().y() < 0:  # Scroll hacia abajo
-            self.zoom_out()
-    
-    def closeEvent(self, event):
-        """Cierra la aplicación y pregunta si se quiere asociar con archivos"""
-        reply = QMessageBox.question(
-            self,
-            "Salir",
-            "¿Quieres asociar Kvisorpictures con los archivos de imagen?",
-            QMessageBox.Yes | QMessageBox.No
-        )
-        
-        if reply == QMessageBox.Yes:
-            self.associate_with_files()
-        
-        event.accept()
-    
-    def associate_with_files(self):
-        """Asocia la aplicación con los tipos de archivo (opcional)"""
-        # Esto se hace automáticamente al ejecutar el .exe
-        print("Para asociar con archivos, ejecuta: Kvisorpictures.exe")
-        print("Windows te preguntará si quieres usarlo para abrir todos los archivos .png, .jpg, etc.")
+            self.zoom_level /= 1.2
+            self.load_image()
 
 
 def main():
