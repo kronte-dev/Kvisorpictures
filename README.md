@@ -22,18 +22,6 @@ Una aplicación simple y ligera para ver imágenes con zoom y navegación entre 
 pip install PyQt5 pillow
 ```
 
-## Uso
-
-### Opción 1: Ejecutar directamente
-
-```bash
-python main.py
-```
-
-### Opción 2: Asociar con archivos (recomendado)
-
-Una vez que conviertas el script en `.exe`, Windows te preguntará si quieres usarlo para abrir todos los archivos .png, .jpg, etc.
-
 ## Formatos soportados
 
 - JPG/JPEG - Estándar para fotos y redes sociales
@@ -43,22 +31,12 @@ Una vez que conviertas el script en `.exe`, Windows te preguntará si quieres us
 - GIF - Animaciones simples
 - RAW - Formatos crudos (dependiendo del driver)
 
-## Estructura del proyecto
-
-```
-Kvisorpictures/
-├── main.py              # Archivo principal
-├── requirements.txt     # Dependencias Python
-├── README.md           # Este archivo
-└── .gitignore          # Archivos a ignorar en Git
-```
 
 ## Próximas mejoras (TODO)
 
-- [ ] Soporte para carpetas de imágenes
-- [ ] Botones de siguiente/anterior más grandes
 - [ ] Edición básica (recortar, filtros)
 - [ ] Exportar con diferentes tamaños
+- [ ] opciones para establecer como papel tapiz desde la aplicacion
 - [ ] Modo oscuro/claro
 
 ## Créditos
