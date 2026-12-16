@@ -11,6 +11,7 @@ Una aplicación simple y ligera para ver imágenes con zoom y navegación entre 
 - ✅ **Interfaz limpia y moderna** - Diseño similar a las apps nativas de Windows
 - ✅ **Ligera y rápida** - Sin dependencias pesadas
 - ✅ **Asociable a archivos** - Se puede asociar con .png, .jpg, etc. para abrirlos automáticamente
+- ✅ Edición básica - recorte
 
 ## Requisitos
 
@@ -22,16 +23,6 @@ Una aplicación simple y ligera para ver imágenes con zoom y navegación entre 
 ```bash
 pip install PyQt5 pillow
 ```
-
-## Compilar a ejecutable (.exe)
-
-En Windows, haz doble clic en `build.bat` o ejecuta en la carpeta del proyecto:
-
-```bat
-build.bat
-```
-
-El ejecutable queda en `dist\Kvisorpictures.exe`.
 
 ## Formatos soportados
 
@@ -45,7 +36,7 @@ El ejecutable queda en `dist\Kvisorpictures.exe`.
 
 ## Próximas mejoras (TODO)
 
-- [ ] Edición básica (recortar, filtros)
+
 - [ ] Exportar con diferentes tamaños
 - [ ] Modo oscuro/claro
 
