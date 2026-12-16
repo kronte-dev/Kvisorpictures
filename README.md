@@ -7,6 +7,7 @@ Una aplicación simple y ligera para ver imágenes con zoom y navegación entre 
 - ✅ **Visor completo** con soporte para múltiples formatos: JPG/JPEG, PNG, WebP, SVG, GIF, RAW
 - ✅ **Zoom con rueda del ratón** - Aumenta/disminuye el zoom al hacer scroll en la rueda
 - ✅ **Navegación entre imágenes** - Flechas izquierda/derecha para cambiar entre fotos
+- ✅ **Establecer como papel tapiz** - Cambia el fondo de escritorio directamente desde la aplicación (Ctrl+W)
 - ✅ **Interfaz limpia y moderna** - Diseño similar a las apps nativas de Windows
 - ✅ **Ligera y rápida** - Sin dependencias pesadas
 - ✅ **Asociable a archivos** - Se puede asociar con .png, .jpg, etc. para abrirlos automáticamente
@@ -22,6 +23,16 @@ Una aplicación simple y ligera para ver imágenes con zoom y navegación entre 
 pip install PyQt5 pillow
 ```
 
+## Compilar a ejecutable (.exe)
+
+En Windows, haz doble clic en `build.bat` o ejecuta en la carpeta del proyecto:
+
+```bat
+build.bat
+```
+
+El ejecutable queda en `dist\Kvisorpictures.exe`.
+
 ## Formatos soportados
 
 - JPG/JPEG - Estándar para fotos y redes sociales
@@ -36,7 +47,6 @@ pip install PyQt5 pillow
 
 - [ ] Edición básica (recortar, filtros)
 - [ ] Exportar con diferentes tamaños
-- [ ] opciones para establecer como papel tapiz desde la aplicacion
 - [ ] Modo oscuro/claro
 
 ## Créditos
